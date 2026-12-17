@@ -1,0 +1,9 @@
+/* Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
+ * Not covered by the licence of the files outside this folder. */
+/* What the Pro version adds to the program's resources (app.rc includes this). */
+#include "pro_resource.h"
+
+/* AMD FidelityFX Super Resolution 1 (MIT licence: ffx-license.txt), for the
+   "Upscaled" picture. Compiled by Direct3D when that is first used. */
+IDR_FFX_A RCDATA "ffx_a.h"
+IDR_FFX_FSR1 RCDATA "ffx_fsr1.h"
