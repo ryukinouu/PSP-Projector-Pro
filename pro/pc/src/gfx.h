@@ -1,5 +1,4 @@
-/* Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
- * Not covered by the licence of the files outside this folder. */
+/* Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE). */
 /*
  * The picture drawn with Direct3D 11: the filters that enlarge it
  * ("Upscaled", "Pixel art") and the pictures made in between two frames

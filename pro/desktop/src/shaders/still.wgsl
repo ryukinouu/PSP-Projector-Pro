@@ -1,5 +1,4 @@
-// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
-// Not covered by the licence of the files outside this folder.
+// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE).
 
 // Frame generation: for how many frames in a row each pixel has kept its colour (255 at most).
 // A status display stays as it is while the game moves behind it; a pixel of something that

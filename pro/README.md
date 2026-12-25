@@ -1,7 +1,7 @@
 # PSP-Projector Pro
 
-Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
-Not covered by the licence of the files outside this folder.
+Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later,
+like the rest of the repository (see LICENSE).
 
 This folder is what the Pro version adds to PSP-Projector: the *Upscaled* and *Pixel art*
 pictures, *Frame generation*, and the check of Raven Suite Pro's entitlement.

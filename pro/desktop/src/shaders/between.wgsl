@@ -1,5 +1,4 @@
-// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
-// Not covered by the licence of the files outside this folder.
+// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE).
 
 // Frame generation: the picture a part t of the way from frame A to frame B. Each pixel is
 // fetched from both frames along its motion and mixed. Where the two do not agree (something

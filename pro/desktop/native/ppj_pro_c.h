@@ -1,5 +1,4 @@
-/* Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
- * Not covered by the licence of the files outside this folder. */
+/* Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE). */
 /*
  * The Pro version's part of the core (pro/pc/src/core) as plain C, for the Linux
  * and macOS app: frame generation's timing and Raven Suite Pro's check. As in

@@ -1,5 +1,4 @@
-// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
-// Not covered by the licence of the files outside this folder.
+// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE).
 
 //! "PSP-Projector --render-test FOLDER": draws made-up game pictures through the picture's
 //! shaders (gfx.rs) without a window, and writes what came out as PNG files with a report of

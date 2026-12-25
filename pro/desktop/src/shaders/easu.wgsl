@@ -1,5 +1,4 @@
-// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
-// Not covered by the licence of the files outside this folder.
+// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE).
 
 // "Upscaled", first pass: EASU of AMD FidelityFX Super Resolution 1, which enlarges along the
 // edges it finds. This is FsrEasuF of AMD's ffx_fsr1.h (pc/res, which the Windows app compiles
@@ -8,7 +7,7 @@
 // gathers them four at a time, because not every system this runs on can gather; they are the
 // same twelve.
 //
-// Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+// Copyright (c) 2021 Advanced Micro Devices, Inc. Licensed under GPL-3.0-or-later (see LICENSE).
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal

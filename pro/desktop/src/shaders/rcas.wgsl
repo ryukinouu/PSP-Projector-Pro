@@ -1,5 +1,4 @@
-// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
-// Not covered by the licence of the files outside this folder.
+// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE).
 
 // "Upscaled", second pass: RCAS of AMD FidelityFX Super Resolution 1, which sharpens what EASU
 // left soft. This is FsrRcasF of AMD's ffx_fsr1.h (pc/res) written out in WGSL, step for step
@@ -8,7 +7,7 @@
 // black, and where a division by zero meets a zero (a neighbourhood all black or all white),
 // the limit that came out of it does not count.
 //
-// Copyright (c) 2021 Advanced Micro Devices, Inc. All rights reserved.
+// Copyright (c) 2021 Advanced Micro Devices, Inc. Licensed under GPL-3.0-or-later (see LICENSE).
 //
 // Permission is hereby granted, free of charge, to any person obtaining a copy
 // of this software and associated documentation files (the "Software"), to deal

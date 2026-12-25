@@ -1,5 +1,4 @@
-// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
-// Not covered by the licence of the files outside this folder.
+// Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE).
 
 // "Pixel art": for pictures drawn pixel by pixel. Each pixel of the PSP's picture becomes a
 // block, and where two neighbouring blocks of one colour meet across a corner, the corner

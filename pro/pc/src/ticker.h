@@ -1,5 +1,4 @@
-/* Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. All rights reserved.
- * Not covered by the licence of the files outside this folder. */
+/* Part of PSP-Projector Pro. Copyright (C) 2026 Mahir Hassan. Licensed under GPL-3.0-or-later (see LICENSE). */
 /*
  * A message to the window every 1/59.94 s (the PSP's own rhythm), for frame
  * generation (core/pacing.h): each one shows the next picture.
