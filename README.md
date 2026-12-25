@@ -141,7 +141,9 @@ their key once in Raven Suite (the app that installs PSP-Projector), and Raven S
 the Pro version in this one's place. It is the same program with those features in it, with
 the same window, settings and plugin.
 
-This program, the base version, has none of them in it. Its menu keeps their rows, marked
+Their source is in [`pro/`](pro/README.md), under the same licence as the rest of this
+repository. A build from this tree is the Pro version; `RAVEN_BASE=1` builds the base version,
+which has none of them in it. The base version's menu keeps their rows, marked
 *(Pro)*, which say where they come from, and it leaves the Pro version's settings in the
 settings file as they are.
 

@@ -24,6 +24,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - run: docker build -t psp-projector-pc -f docker/Dockerfile.pc docker
       - run: docker run --rm --security-opt seccomp=unconfined -v "$PWD:/src:ro" psp-projector-pc sh /src/tests/run-tests.sh
 
@@ -33,6 +36,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       # A tag v0.3.0 builds version 0.3.0; anything else says "dev" and the commit.
       - name: Version
         run: |
@@ -116,6 +122,9 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - uses: actions/download-artifact@v4
         with:
           name: PSP-Projector
@@ -178,6 +187,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - uses: actions/download-artifact@v4
         with:
           name: PSP-Projector
@@ -289,6 +301,9 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@v4
+      - name: The base version (pro/ is left out)
+        shell: bash
+        run: rm -rf pro
       - uses: actions/download-artifact@v4
         with:
           name: PSP-Projector
