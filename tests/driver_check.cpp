@@ -5,7 +5,8 @@
  *   driver_check.exe
  *
  * Creates a root-enumerated device ROOT\PPJ_DRIVER_CHECK\nnnn with no driver,
- * runs install_winusb() on it, checks the result, and removes the device
+ * runs install_winusb() on it, checks the result, runs it again once the
+ * interface GUID is removed (WinUSB without it), and removes the device
  * again. Windows starts the device after the install; WinUSB cannot run it,
  * as there is no USB hardware behind it, and leaves it with problem code 10
  * until it is removed a moment later. The setup's own log is
@@ -144,7 +145,41 @@ int wmain()
         SetupDiDestroyDeviceInfoList(s);
     }
 
-    /* 4. Remove the test device. */
+    /* 4. WinUSB without the interface GUID (as Windows may leave the PSP
+          shared with PSP-Connect): the setup writes the GUID back. */
+    {
+        HDEVINFO s = SetupDiCreateDeviceInfoList(nullptr, nullptr);
+        SP_DEVINFO_DATA d;
+        bool cleared = false;
+        if (open_device(s, id, &d)) {
+            HKEY key = SetupDiOpenDevRegKey(s, &d, DICS_FLAG_GLOBAL, 0, DIREG_DEV, KEY_SET_VALUE);
+            if (key != INVALID_HANDLE_VALUE) {
+                cleared = RegDeleteValueW(key, L"DeviceInterfaceGUIDs") == ERROR_SUCCESS;
+                RegCloseKey(key);
+            }
+        }
+        pass = check(cleared && interface_guids(s, &d).empty(), "interface GUID removed") && pass;
+        SetupDiDestroyDeviceInfoList(s);
+
+        bool again_reboot = false;
+        DWORD r2 = pass ? ppj::install_winusb(id, &again_reboot) : 1;
+        std::printf("install_winusb on WinUSB without GUID: 0x%08lX%s\n", r2,
+                    again_reboot ? " (restart requested)" : "");
+        pass = check(r2 == ppj::kDriverOk, "install_winusb succeeded again") && pass;
+
+        s = SetupDiCreateDeviceInfoList(nullptr, nullptr);
+        if (open_device(s, id, &d)) {
+            pass = check(_wcsicmp(text_property(s, &d, SPDRP_SERVICE).c_str(), L"WinUSB") == 0,
+                         "driver is still WinUSB") && pass;
+            pass = check(_wcsicmp(interface_guids(s, &d).c_str(), ppj::kPspInterfaceGuid) == 0,
+                         "interface GUID is back") && pass;
+        } else {
+            pass = check(false, "device still there") && pass;
+        }
+        SetupDiDestroyDeviceInfoList(s);
+    }
+
+    /* 5. Remove the test device. */
     {
         HDEVINFO s = SetupDiCreateDeviceInfoList(nullptr, nullptr);
         SP_DEVINFO_DATA d;

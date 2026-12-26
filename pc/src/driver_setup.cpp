@@ -147,16 +147,44 @@ bool has_interface_guid(HDEVINFO set, SP_DEVINFO_DATA* dev)
     return ok;
 }
 
-/* Stop and start the device so its driver reads its settings again. */
-bool restart_device(HDEVINFO set, SP_DEVINFO_DATA* dev)
+/* Any interface GUID at all, read the way the app reads it (usb_link.cpp):
+   without one, the app cannot open a device that has WinUSB. */
+bool has_any_interface_guid(HDEVINFO set, SP_DEVINFO_DATA* dev)
+{
+    HKEY key = SetupDiOpenDevRegKey(set, dev, DICS_FLAG_GLOBAL, 0, DIREG_DEV, KEY_READ);
+    if (key == INVALID_HANDLE_VALUE)
+        return false;
+    bool found = false;
+    for (const wchar_t* name : { L"DeviceInterfaceGUIDs", L"DeviceInterfaceGUID" }) {
+        wchar_t buf[256] = {};
+        DWORD type = 0, size = sizeof(buf) - 2 * sizeof(wchar_t);
+        if (RegQueryValueExW(key, name, nullptr, &type, (BYTE*)buf, &size) == ERROR_SUCCESS &&
+            (type == REG_SZ || type == REG_MULTI_SZ) && buf[0] != 0) {
+            found = true;
+            break;
+        }
+    }
+    RegCloseKey(key);
+    return found;
+}
+
+/* Stop and start the device so its driver reads its settings again.
+   *reboot is set when Windows could only do that at the next restart. */
+bool restart_device(HDEVINFO set, SP_DEVINFO_DATA* dev, bool* reboot)
 {
     SP_PROPCHANGE_PARAMS p = {};
     p.ClassInstallHeader.cbSize = sizeof(SP_CLASSINSTALL_HEADER);
     p.ClassInstallHeader.InstallFunction = DIF_PROPERTYCHANGE;
     p.StateChange = DICS_PROPCHANGE;
     p.Scope = DICS_FLAG_GLOBAL;
-    return SetupDiSetClassInstallParamsW(set, dev, &p.ClassInstallHeader, sizeof(p)) &&
-           SetupDiCallClassInstaller(DIF_PROPERTYCHANGE, set, dev);
+    if (!SetupDiSetClassInstallParamsW(set, dev, &p.ClassInstallHeader, sizeof(p)) ||
+        !SetupDiCallClassInstaller(DIF_PROPERTYCHANGE, set, dev))
+        return false;
+    SP_DEVINSTALL_PARAMS_W params = {};
+    params.cbSize = sizeof(params);
+    if (SetupDiGetDeviceInstallParamsW(set, dev, &params) && (params.Flags & (DI_NEEDREBOOT | DI_NEEDRESTART)))
+        *reboot = true;
+    return true;
 }
 
 /* Is this entry of the driver list winusb.inf's "WinUsb Device"? */
@@ -175,7 +203,11 @@ bool is_winusb_entry(HDEVINFO set, SP_DEVINFO_DATA* dev, SP_DRVINFO_DATA_W* drv)
     return from_winusb_inf && _wcsicmp(d->SectionName, L"WINUSB") == 0;
 }
 
-/* Instance IDs of the plugged-in PSP stream devices that have no driver. */
+/* Instance IDs of the plugged-in PSP stream devices the app cannot open:
+   those with no driver, and those with WinUSB but no interface GUID (which
+   the app reports as having no driver, usb_probe in usb_link.cpp). The
+   second happens next to PSP-Connect, when Windows chose WinUSB for the
+   shared device by itself and kept no GUID for our interface. */
 std::vector<std::wstring> driverless_psps()
 {
     std::vector<std::wstring> out;
@@ -191,8 +223,9 @@ std::vector<std::wstring> driverless_psps()
         if (!SetupDiGetDeviceInstanceIdW(set, &dev, id, MAX_DEVICE_ID_LEN, nullptr))
             continue;
         std::wstring service = property_text(set, &dev, SPDRP_SERVICE);
-        log("driver setup: found %ls, driver \"%ls\"", id, service.c_str());
-        if (service.empty())
+        bool guid = has_any_interface_guid(set, &dev);
+        log("driver setup: found %ls, driver \"%ls\"%s", id, service.c_str(), guid ? "" : ", no interface GUID");
+        if (service.empty() || (lower(service) == L"winusb" && !guid))
             out.push_back(id);
     }
     return out;
@@ -223,6 +256,19 @@ DWORD install_winusb(const std::wstring& instance_id, bool* reboot)
     /* Before the install, so the driver's first start already registers it. */
     if (!write_interface_guid(set, &dev))
         return fail("writing DeviceInterfaceGUIDs");
+
+    /* WinUSB already, only without the GUID: a restart of the device makes
+       WinUSB read the GUID and register the interface. */
+    if (lower(property_text(set, &dev, SPDRP_SERVICE)) == L"winusb") {
+        log("driver setup: %ls has WinUSB already, interface GUID written", instance_id.c_str());
+        if (!restart_device(set, &dev, reboot)) {
+            log("driver setup: restarting the device failed, error 0x%08lX", (unsigned long)GetLastError());
+            *reboot = true;
+        }
+        if (*reboot)
+            log("driver setup: restart needed");
+        return kDriverOk;
+    }
 
     /* Only drivers of the device's own setup class are offered for it. */
     if (!IsEqualGUID(dev.ClassGuid, kUsbDeviceClass) &&
@@ -276,7 +322,7 @@ DWORD install_winusb(const std::wstring& instance_id, bool* reboot)
         log("driver setup: DeviceInterfaceGUIDs missing after install, writing it again");
         if (!write_interface_guid(set, &dev))
             return fail("writing DeviceInterfaceGUIDs again");
-        if (!restart_device(set, &dev))
+        if (!restart_device(set, &dev, reboot))
             *reboot = true;
     }
     return kDriverOk;
