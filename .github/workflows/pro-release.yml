@@ -290,7 +290,7 @@ jobs:
           if-no-files-found: error
           path: dist
 
-  # A tag v1.1.0 publishes the Pro version as project-v1.1.0 in the private
+  # A tag v1.1.0 publishes the Pro version as project-v1.1.0 in
   # ryukinouu/raven-suite-pro-releases.
   release:
     name: Publish
