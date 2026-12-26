@@ -53,10 +53,12 @@ std::wstring driver_setup_message(DWORD code);
 /* ---- elevated side ---- */
 
 /* "--install-winusb": sets up WinUSB for every plugged-in PSP stream device
-   that has no driver. Returns the exit code. */
+   the app cannot open: one with no driver, or with WinUSB but no interface
+   GUID (that one only gets the GUID). Returns the exit code. */
 DWORD driver_setup_main();
 
-/* Installs WinUSB on one device instance, whatever its hardware ID.
+/* Installs WinUSB on one device instance, whatever its hardware ID; on one
+   that has WinUSB already, writes the interface GUID and restarts it.
    Returns kDriverOk or an error. Used by driver_setup_main and by the test
    tool tests/driver_check.cpp. */
 DWORD install_winusb(const std::wstring& instance_id, bool* reboot);
