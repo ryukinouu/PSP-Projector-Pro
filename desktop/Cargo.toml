@@ -1,6 +1,6 @@
 [package]
 name = "psp-projector"
-version = "1.1.0"
+version = "1.1.1"
 description = "PSP-Projector: a PSP's screen and sound on the computer, over the USB cable (Linux and macOS)"
 authors = ["Mahir Hassan"]
 license = "GPL-3.0-or-later"
